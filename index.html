@@ -18,8 +18,8 @@ body{
   -webkit-user-select:none; user-select:none;
 }
 .hd{position:sticky;top:0;z-index:5;background:var(--orange);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.hd .ttl{font-weight:800;font-size:1.05rem;letter-spacing:.03em}
-.home{font-family:inherit;font-weight:700;font-size:.9rem;border:0;border-radius:999px;padding:6px 12px;background:#fff;color:var(--orange-d);cursor:pointer;visibility:hidden}
+.hd .ttl{font-weight:800;font-size:clamp(.72rem,3.4vw,1.05rem);white-space:nowrap}
+.home{white-space:nowrap;flex:none;font-family:inherit;font-weight:700;font-size:.85rem;border:0;border-radius:999px;padding:6px 12px;background:#fff;color:var(--orange-d);cursor:pointer;visibility:hidden}
 main{max-width:760px;margin:0 auto;padding:12px 14px 48px}
 h2.sec{margin:6px 0 4px;font-size:1.35rem}
 .lead{margin:0 0 12px;color:#7a6a55}
@@ -61,6 +61,11 @@ h2.sec{margin:6px 0 4px;font-size:1.35rem}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line);background:#fff3d6}
 .key-ok{background:var(--orange);color:#fff;border-color:var(--orange-d);box-shadow:0 3px 0 var(--orange-d)}
 .key-del{background:#ffe9e9}
+.seg{display:flex;align-items:center;gap:6px;margin:0 0 12px}
+.seg-l{font-weight:700;margin-right:4px}
+.seg-b{font-family:inherit;font-weight:700;font-size:1rem;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer}
+.seg-b.sel{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.menu .mcard:last-child:nth-child(odd){grid-column:1/-1}
 /* candy */
 .cv{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:10px;margin:8px 0}
 .cv-head{font-size:.85rem;color:#8a7a66;margin-bottom:6px}
@@ -82,10 +87,13 @@ h2.sec{margin:6px 0 4px;font-size:1.35rem}
 .hs{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center}
 .hs>.col{flex:1 1 280px;min-width:0}
 .board{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;justify-content:center}
-.hgrid{display:grid;grid-template-columns:2.2rem 1.4rem 2.4rem 2.4rem;grid-auto-rows:2.7rem;font-size:2rem;font-weight:800}
+.hgrid{display:grid;grid-template-columns:2.2rem 1.7rem 2.4rem 2.4rem;grid-auto-rows:2.7rem;font-size:2rem;font-weight:800}
 .hc{display:flex;align-items:center;justify-content:center;border-radius:6px}
 .hc.top{border-top:4px solid var(--ink);border-radius:0}
-.hc.br{font-size:2.8rem;font-weight:300;justify-content:flex-end;padding-right:2px}
+.hc.br{padding:0;border-radius:0;color:var(--ink)}
+.hc.br svg{display:block;width:100%;height:100%}
+.hc.ask{background:#fff3b0;border:3px dashed var(--orange);border-radius:8px}
+.hc.ask.empty::before{content:'？';opacity:.35}
 .hc.ul{border-bottom:4px solid var(--ink);border-radius:0}
 .hc.q{color:var(--orange-d)}.hc.r{color:var(--green)}.hc.down{color:var(--blue)}.hc.dim{opacity:.35}
 .hc.isnew{animation:pop .4s ease-out;background:#fff3b0}
@@ -120,7 +128,7 @@ h2.sec{margin:6px 0 4px;font-size:1.35rem}
   <div class="ttl">あまりのある わりざん たんけん</div>
 </header>
 <main id="app"></main>
-<noscript>わり算をマスターしよう</noscript>
+<noscript>JavaScript を オンに してね。</noscript>
 <script>
 /*LOGIC-START*/
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -157,35 +165,54 @@ function buildSteps(a,b){
   const S=(text,cells,extra)=>steps.push(Object.assign({text:text,cells:cells},extra||{}));
   const Q=Math.floor(a/b),R=a%b;
   const t=a>=10?Math.floor(a/10):null,u=a%10;
-  const base=[{r:1,c:0,t:b,cls:'dv'},{r:1,c:1,t:')',cls:'br'}];
+  const tipMul=function(x,y){return x+'×'+y+' を 九九で けいさんしよう。';};
+  const tipDiv=function(n){return b+'のだんで、'+n+' を こえない いちばん 大きい 数を さがそう。';};
+  const tipSub=function(x,y){return 'ひき算だよ。'+x+' から '+y+' を ひこう。';};
+  const base=[{r:1,c:0,t:b,cls:'dv'},{r:1,c:1,t:'',cls:'br'}];
   if(a>=10) base.push({r:1,c:2,t:t,cls:'top'},{r:1,c:3,t:u,cls:'top'});
-  else base.push({r:1,c:3,t:u,cls:'top'});
+  else base.push({r:1,c:2,t:'',cls:'top'},{r:1,c:3,t:u,cls:'top'});
   S(a+'÷'+b+' を ひっさんで とこう。わられる数 '+a+' を、わる数 '+b+' で わるよ。',base);
   if(a>=10 && t>=b){
     const q1=Math.floor(t/b),p1=b*q1,r1=t-p1;
     const n=r1*10+u,q2=Math.floor(n/b),p2=b*q2,r2=n%b;
-    S('まず 十のくらい。'+t+'÷'+b+'＝'+q1+'。'+q1+' を 十のくらいの 上に かくよ（たてる）。',[{r:0,c:2,t:q1,cls:'q'}]);
-    S('かける。'+b+'×'+q1+'＝'+p1+'。'+t+' の 下に '+p1+' を かくよ。',[{r:2,c:2,t:p1,cls:'ul'}]);
-    S('ひく。'+t+'－'+p1+'＝'+r1+'。',[{r:3,c:2,t:r1,cls:r1===0?'dim':''}]);
-    S('おろす。一のくらいの '+u+' を 下に おろして、'+n+' にするよ。',[{r:3,c:3,t:u,cls:'down'}]);
-    S('つぎは '+n+'÷'+b+'＝'+q2+' あまり '+r2+'。'+q2+' を 一のくらいの 上に かくよ。',[{r:0,c:3,t:q2,cls:'q'}]);
-    S('かける。'+b+'×'+q2+'＝'+p2+'。'+n+' の 下に '+p2+' を かくよ。',numCells(4,p2,'ul'));
-    S('ひく。'+n+'－'+p2+'＝'+r2+'。これが あまりだよ。',[{r:5,c:3,t:r2,cls:'r'}]);
+    S('まず 十のくらい。'+t+'÷'+b+'＝'+q1+'。'+q1+' を 十のくらいの 上に かくよ（たてる）。',[{r:0,c:2,t:q1,cls:'q'}],
+      {ask:'十のくらい。'+t+'÷'+b+' の しょうは？ 十のくらいの 上に かくよ。',hint:tipDiv(t)});
+    S('かける。'+b+'×'+q1+'＝'+p1+'。'+t+' の 下に '+p1+' を かくよ。',[{r:2,c:2,t:p1,cls:'ul'}],
+      {ask:b+'×'+q1+' は？ '+t+' の 下に かくよ。',hint:tipMul(b,q1)});
+    S('ひく。'+t+'－'+p1+'＝'+r1+'。',[{r:3,c:2,t:r1,cls:r1===0?'dim':''}],
+      {ask:t+'－'+p1+' は？',hint:tipSub(t,p1)});
+    S('おろす。一のくらいの '+u+' を 下に おろして、'+n+' にするよ。',[{r:3,c:3,t:u,cls:'down'}],
+      {ask:'一のくらいの 数を おろすよ。おろす 数は？',hint:'わられる数 '+a+' の 一のくらいの 数だよ。'});
+    S('つぎは '+n+'÷'+b+'＝'+q2+' あまり '+r2+'。'+q2+' を 一のくらいの 上に かくよ。',[{r:0,c:3,t:q2,cls:'q'}],
+      {ask:n+'÷'+b+' の しょうは？ 一のくらいの 上に かくよ。',hint:tipDiv(n)});
+    S('かける。'+b+'×'+q2+'＝'+p2+'。'+n+' の 下に '+p2+' を かくよ。',numCells(4,p2,'ul'),
+      {ask:b+'×'+q2+' は？ '+n+' の 下に かくよ。',hint:tipMul(b,q2)});
+    S('ひく。'+n+'－'+p2+'＝'+r2+'。これが あまりだよ。',[{r:5,c:3,t:r2,cls:'r'}],
+      {ask:n+'－'+p2+' は？ これが あまりだよ。',hint:tipSub(n,p2)});
   } else if(a>=10){
     const p=b*Q;
     S(t+' は '+b+' より 小さいから、十のくらいには 何も たたないよ。'+a+' を ひとまとまりで 考えよう。',[]);
-    S(a+'÷'+b+'＝'+Q+' あまり '+R+'。'+Q+' を 一のくらいの 上に かくよ。',[{r:0,c:3,t:Q,cls:'q'}]);
-    S('かける。'+b+'×'+Q+'＝'+p+'。'+a+' の 下に '+p+' を かくよ。',numCells(2,p,'ul'));
-    S('ひく。'+a+'－'+p+'＝'+R+'。これが あまりだよ。',[{r:3,c:3,t:R,cls:'r'}]);
+    S(a+'÷'+b+'＝'+Q+' あまり '+R+'。'+Q+' を 一のくらいの 上に かくよ。',[{r:0,c:3,t:Q,cls:'q'}],
+      {ask:a+'÷'+b+' の しょうは？ 一のくらいの 上に かくよ。',hint:tipDiv(a)});
+    S('かける。'+b+'×'+Q+'＝'+p+'。'+a+' の 下に '+p+' を かくよ。',numCells(2,p,'ul'),
+      {ask:b+'×'+Q+' は？ '+a+' の 下に かくよ。',hint:tipMul(b,Q)});
+    S('ひく。'+a+'－'+p+'＝'+R+'。これが あまりだよ。',[{r:3,c:3,t:R,cls:'r'}],
+      {ask:a+'－'+p+' は？ これが あまりだよ。',hint:tipSub(a,p)});
   } else if(Q===0){
-    S(a+' は '+b+' より 小さいから、おさらは 1まいも つくれないね。しょうは 0 だよ。',[{r:0,c:3,t:0,cls:'q'}]);
-    S('かける。'+b+'×0＝0。',[{r:2,c:3,t:0,cls:'ul'}]);
-    S('ひく。'+a+'－0＝'+a+'。おかしは ぜんぶ あまり！',[{r:3,c:3,t:a,cls:'r'}]);
+    S(a+' は '+b+' より 小さいから、おさらは 1まいも つくれないね。しょうは 0 だよ。',[{r:0,c:3,t:0,cls:'q'}],
+      {ask:a+'÷'+b+' の しょうは？ （おさらは なんまい つくれる？）',hint:a+' こでは '+b+'こずつの おさらは つくれないよ。'});
+    S('かける。'+b+'×0＝0。',[{r:2,c:3,t:0,cls:'ul'}],
+      {ask:b+'×0 は？',hint:'0 に なにを かけても 0 だよ。'});
+    S('ひく。'+a+'－0＝'+a+'。おかしは ぜんぶ あまり！',[{r:3,c:3,t:a,cls:'r'}],
+      {ask:a+'－0 は？ これが あまりだよ。',hint:'0 を ひいても 数は かわらないよ。'});
   } else {
     const p=b*Q;
-    S(a+'÷'+b+'＝'+Q+' あまり '+R+'。'+Q+' を 上に かくよ。',[{r:0,c:3,t:Q,cls:'q'}]);
-    S('かける。'+b+'×'+Q+'＝'+p+'。'+a+' の 下に '+p+' を かくよ。',numCells(2,p,'ul'));
-    S('ひく。'+a+'－'+p+'＝'+R+'。これが あまりだよ。',[{r:3,c:3,t:R,cls:'r'}]);
+    S(a+'÷'+b+'＝'+Q+' あまり '+R+'。'+Q+' を 上に かくよ。',[{r:0,c:3,t:Q,cls:'q'}],
+      {ask:a+'÷'+b+' の しょうは？ 上に かくよ。',hint:tipDiv(a)});
+    S('かける。'+b+'×'+Q+'＝'+p+'。'+a+' の 下に '+p+' を かくよ。',numCells(2,p,'ul'),
+      {ask:b+'×'+Q+' は？ '+a+' の 下に かくよ。',hint:tipMul(b,Q)});
+    S('ひく。'+a+'－'+p+'＝'+R+'。これが あまりだよ。',[{r:3,c:3,t:R,cls:'r'}],
+      {ask:a+'－'+p+' は？ これが あまりだよ。',hint:tipSub(a,p)});
   }
   S('答え： '+a+'÷'+b+'＝'+Q+' あまり '+R,[],{final:true,Q:Q,R:R,check:'たしかめ算： '+b+'×'+Q+'＋'+R+'＝'+(b*Q+R)+'（'+a+' と おなじ！）'});
   return steps;
@@ -243,6 +270,17 @@ function h(tag,props){
 }
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+let hintMem=lsGet('wari_hint')!=='off';
+function getHint(){return hintMem;}
+function hintToggle(){
+  const on=h('button',{class:'seg-b',type:'button'},'あり');
+  const off=h('button',{class:'seg-b',type:'button'},'なし');
+  const refresh=function(){on.classList.toggle('sel',hintMem);off.classList.toggle('sel',!hintMem);};
+  on.addEventListener('click',function(){hintMem=true;lsSet('wari_hint','on');refresh();});
+  off.addEventListener('click',function(){hintMem=false;lsSet('wari_hint','off');refresh();});
+  refresh();
+  return h('div',{class:'seg'},h('span',{class:'seg-l'},'💡 ヒント'),on,off);
+}
 function go(fn){
   const args=[].slice.call(arguments,1);
   if(cleanup){try{cleanup();}catch(e){} cleanup=null;}
@@ -349,7 +387,8 @@ function showMenu(){
     h('div',{class:'intro'},'おかしを くばって、わり算の「あまり」を さがそう！'),
     h('div',{class:'menu'},
       card('✏️','れんしゅう','もんだいを とこう（3年・4年）','#ffe3b8',function(){go(showDrill);}),
-      card('📝','ひっさん','ひっさんを 1ステップずつ みよう','#d6f0ff',function(){go(showHissan);}),
+      card('✍️','ひっさん もんだい','ひっさんを じぶんで かいてみよう','#fff0b3',function(){go(showHP);}),
+      card('📝','ひっさん かいせつ','ひっさんを 1ステップずつ みよう','#d6f0ff',function(){go(showHissan);}),
       card('🔢','けいさんき','すきな 数で わり算してみよう','#dff5d8',function(){go(showCalc);}),
       card('🧩','パズル','□に はいる 数を さがせ！','#ffdbe4',function(){go(showPuzzle);})
     )
@@ -363,7 +402,7 @@ const LEVELS=[
   {id:3,name:'③ 2けた ÷ 1けた',sub:'4年・しょうが 2けたに なるよ'}
 ];
 function showDrill(){
-  app.append(h('h2',{class:'sec'},'✏️ れんしゅう'),h('p',{class:'lead'},'レベルを えらんでね。10もん だよ。'));
+  app.append(h('h2',{class:'sec'},'✏️ れんしゅう'),h('p',{class:'lead'},'レベルを えらんでね。10もん だよ。'),hintToggle());
   LEVELS.forEach(function(L){
     const best=lsGet('wari_best_drill_'+L.id);
     app.append(h('button',{class:'lvl',type:'button',onclick:function(){go(startDrill,L.id);}},
@@ -395,7 +434,7 @@ function startDrill(levelId){
     const host=h('div');
     const acts=h('div',{class:'acts'});
     const hintBtn=h('button',{class:'btn sub',type:'button',onclick:function(){showCandy();}},'🍬 おかしで かんがえる');
-    acts.append(hintBtn);
+    if(getHint()) acts.append(hintBtn);
     const kp=makeKeypad(function(k){
       if(done) return;
       if(k==='ok') submit(); else {fq.press(k);fq.fields.forEach(function(f){f.el.classList.remove('ng');});}
@@ -437,7 +476,7 @@ function startDrill(levelId){
         tries++;
         if(tries===1){
           msg.className='msg ng';
-          msg.textContent=drillHint(cur,q,r);
+          msg.textContent=getHint()?drillHint(cur,q,r):'ちがうよ。もういちど！';
           fq.fields.forEach(function(f){f.el.classList.add('ng');});
         }else{
           fq.fields[0].value=String(cur.q);fq.fields[1].value=String(cur.r);fq.refresh();
@@ -469,18 +508,30 @@ function startDrill(levelId){
 }
 
 /* ---------- 2. ひっさん ---------- */
-function renderBoard(steps,s){
+const BR_SVG='<svg viewBox="0 0 27 43" preserveAspectRatio="none" aria-hidden="true"><path d="M27 2 H4 C22 10 22 33 4 41" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+function renderBoard(steps,s,opts){
+  opts=opts||{};
   const map={};
   let maxRow=1;
   steps.forEach(function(st){st.cells.forEach(function(c){if(c.r>maxRow)maxRow=c.r;});});
   steps.slice(0,s+1).forEach(function(st,i){
-    st.cells.forEach(function(c){map[c.r+'_'+c.c]={t:c.t,cls:c.cls,isNew:i===s};});
+    st.cells.forEach(function(c,k){
+      if(opts.ask&&i===s) map[c.r+'_'+c.c]={ask:true,t:(opts.typed||'').charAt(k)};
+      else map[c.r+'_'+c.c]={t:c.t,cls:c.cls,isNew:i===s&&!opts.ask};
+    });
   });
   const grid=h('div',{class:'hgrid'});
   for(let r=0;r<=maxRow;r++){
     for(let c=0;c<4;c++){
       const m=map[r+'_'+c];
-      grid.append(h('div',{class:'hc'+(m?' '+(m.cls||'')+(m.isNew?' isnew':''):'')},m?String(m.t):''));
+      let cls='hc',txt='';
+      if(m){
+        if(m.ask){cls+=' ask'+(m.t===''?' empty':'');txt=m.t;}
+        else{cls+=' '+(m.cls||'')+(m.isNew?' isnew':'');txt=String(m.t);}
+      }
+      const cell=h('div',{class:cls},txt);
+      if(m&&!m.ask&&(m.cls||'').indexOf('br')>=0) cell.innerHTML=BR_SVG;
+      grid.append(cell);
     }
   }
   return grid;
@@ -579,6 +630,136 @@ function showHissan(a0,b0){
     update();
   }
   if(a0&&b0) explain(a0,b0); else setup();
+}
+
+/* ---------- ひっさん もんだい ---------- */
+function showHP(){
+  app.append(h('h2',{class:'sec'},'✍️ ひっさん もんだい'),
+    h('p',{class:'lead'},'ひっさんを 1ステップずつ じぶんで かいていこう。5もん だよ。'),hintToggle());
+  LEVELS.forEach(function(L){
+    const best=lsGet('wari_best_hp_'+L.id);
+    app.append(h('button',{class:'lvl',type:'button',onclick:function(){go(startHP,L.id);}},
+      h('b',null,L.name),h('span',null,L.sub),best!==null?h('em',null,'ベスト： '+best+' / 5'):null));
+  });
+}
+function startHP(levelId){
+  const total=5;
+  let idx=0,perfect=0,prev=null,candy=null,timer=null;
+  const box=h('div');
+  app.append(box);
+  cleanup=function(){if(candy)candy.stop();clearTimeout(timer);};
+
+  function renderProblem(){
+    let cur;
+    do{
+      cur=genDrill(levelId);
+      if(levelId===2&&cur.a<10) continue;
+    }while(prev&&prev.a===cur.a&&prev.b===cur.b||(levelId===2&&cur.a<10));
+    prev=cur;
+    const steps=buildSteps(cur.a,cur.b);
+    const useHint=getHint();
+    let s=1,typed='',tries=0,slips=0,phase='ask';
+    candy=null;
+    box.innerHTML='';
+    const sc=h('span',{class:'sc'},'◎ '+perfect);
+    const top=h('div',{class:'topbar'},h('span',null,'だい '+(idx+1)+'もん ／ '+total+'もん　'+cur.a+' ÷ '+cur.b),sc);
+    const prog=h('div',{class:'prog'},h('i',{style:'width:'+(idx/total*100)+'%'}));
+    const boardHost=h('div',{class:'board'});
+    const msg=h('div',{class:'msg'});
+    const host=h('div');
+    const acts=h('div',{class:'acts'});
+    const kp=makeKeypad(onKey);
+    box.append(top,prog,boardHost,msg,host,acts,kp);
+
+    function drawBoard(ask){
+      boardHost.innerHTML='';
+      boardHost.append(renderBoard(steps,s,{ask:ask,typed:typed}));
+    }
+    function draw(){
+      clearTimeout(timer);
+      const st=steps[s];
+      acts.innerHTML='';host.innerHTML='';
+      if(candy){candy.stop();candy=null;}
+      if(st.final){
+        phase='done';
+        drawBoard(false);
+        kp.style.display='none';
+        if(slips===0){perfect++;sc.textContent='◎ '+perfect;}
+        msg.className='msg ok';
+        msg.textContent='できあがり！ '+st.text+'　'+st.check;
+        candy=buildCandy(cur.a,cur.b);host.append(candy);candy.play();
+        acts.append(
+          h('button',{class:'btn sub',type:'button',onclick:function(){go(showHissan,cur.a,cur.b);}},'📝 かいせつで みる'),
+          h('button',{class:'btn big',type:'button',onclick:function(){idx++;if(idx>=total)endHP();else renderProblem();}},idx+1>=total?'けっかを みる ▶':'つぎの もんだい ▶'));
+        return;
+      }
+      if(st.cells.length===0){
+        phase='info';
+        drawBoard(false);
+        kp.style.display='none';
+        msg.className='msg';msg.textContent=st.text;
+        acts.append(h('button',{class:'btn big',type:'button',onclick:function(){s++;draw();}},'つぎへ ▶'));
+        return;
+      }
+      phase='ask';typed='';tries=0;
+      kp.style.display='';
+      drawBoard(true);
+      msg.className='msg';msg.textContent=st.ask;
+      if(useHint) acts.append(h('button',{class:'btn sub',type:'button',onclick:function(){
+        if(phase!=='ask') return;
+        msg.className='msg warn';msg.textContent='💡 '+st.hint;
+      }},'💡 ヒント'));
+    }
+    function onKey(k){
+      if(phase!=='ask') return;
+      const st=steps[s];
+      const ans=st.cells.map(function(c){return String(c.t);}).join('');
+      if(k==='del'){typed=typed.slice(0,-1);drawBoard(true);return;}
+      if(k==='ok'){
+        if(typed===''){msg.className='msg warn';msg.textContent='すうじを いれてね';return;}
+        if(typed===ans){
+          phase='wait';
+          drawBoard(false);
+          msg.className='msg ok';msg.textContent='⭕ せいかい！';
+          kp.style.display='none';acts.innerHTML='';
+          timer=setTimeout(function(){s++;draw();},700);
+        }else{
+          tries++;slips++;
+          if(tries>=2){
+            phase='reveal';
+            typed=ans;drawBoard(false);
+            msg.className='msg ng';msg.textContent='ざんねん… こたえは '+ans+' だよ。'+st.text;
+            kp.style.display='none';acts.innerHTML='';
+            acts.append(h('button',{class:'btn big',type:'button',onclick:function(){s++;draw();}},'つぎへ ▶'));
+          }else{
+            typed='';drawBoard(true);
+            msg.className='msg ng';
+            msg.textContent=useHint?'ちがうよ。ヒント： '+st.hint:'ちがうよ。もういちど！';
+          }
+        }
+        return;
+      }
+      if(typed.length<st.cells.length){typed+=k;drawBoard(true);}
+    }
+    draw();
+  }
+  function endHP(){
+    box.innerHTML='';
+    const pb=lsGet('wari_best_hp_'+levelId);
+    if(pb===null||perfect>+pb) lsSet('wari_best_hp_'+levelId,String(perfect));
+    const stars=perfect>=5?3:perfect>=3?2:perfect>=1?1:0;
+    const m=perfect>=5?'ぜんぶ ひとりで かんぺき！ ひっさんめいじん！':perfect>=3?'すごい！ ひっさんが とくいに なってきたね！':perfect>=1?'いいちょうし！ もういちど やってみよう！':'「ひっさん かいせつ」で ふくしゅうしてみよう！';
+    box.append(h('div',{class:'final'},
+      h('div',{class:'stars'},'⭐'.repeat(stars)+'☆'.repeat(3-stars)),
+      h('div',{class:'score'},perfect+' / '+total),
+      h('p',null,'まちがえずに できた もんだいの かず'),
+      h('p',null,m)));
+    box.append(h('div',{class:'acts'},
+      h('button',{class:'btn big',type:'button',onclick:function(){go(startHP,levelId);}},'🔁 もういちど'),
+      h('button',{class:'btn sub',type:'button',onclick:function(){go(showHP);}},'レベルを えらぶ'),
+      h('button',{class:'btn sub',type:'button',onclick:function(){go(showMenu);}},'メニューへ')));
+  }
+  renderProblem();
 }
 
 /* ---------- 3. けいさんき ---------- */
